@@ -150,7 +150,7 @@ def test_labels_use_plain_words_with_a_tooltip_for_the_term():
     assert "Only 1 can explain it" in out and "2+ can explain it" in out
     assert "Single point of failure" not in out and "knowledge silos" not in out
     assert 'title="Only one member has shown they can explain this decision' in out
-    assert "Decisions only 1 person can explain" in out
+    assert "3 decisions depend on one person." in out                   # said once, in the verdict (no repeated stat tile)
 
 
 # ------------------------------------------------------------------ 11. a readable log

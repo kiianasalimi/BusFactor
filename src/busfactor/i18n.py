@@ -29,8 +29,8 @@ def t(text: str) -> str:
 
 IT = {
     # sidebar
-    "Your grade is shared. Your understanding shouldn't be isolated.":
-        "Il voto è condiviso. La comprensione non dovrebbe essere isolata.",
+    "One explainer is a dead end. Two make a route.":
+        "Una sola persona che spiega è un capolinea. Due fanno una linea.",
     "Project": "Progetto",
     " · synthetic demo": " · demo sintetica",
     "DEMO DATA — synthetic": "DATI DEMO — sintetici",
@@ -91,12 +91,10 @@ IT = {
     "Owner check · no hints": "Verifica del responsabile · senza aiuti",
     # overview
     "Synthetic demo": "Demo sintetica", "Your project": "Il tuo progetto",
-    "You split the work.<br><em>Don't split the understanding.</em>":
-        "Avete diviso il lavoro.<br><em>Non dividete la comprensione.</em>",
-    "BusFactor finds the project decisions only one teammate can explain, sets up peer teaching between teammates, "
-    "and checks with a new question that the knowledge really moved.":
-        "BusFactor trova le decisioni di progetto che sa spiegare un solo compagno, organizza l'insegnamento tra "
-        "compagni e verifica con una nuova domanda che la conoscenza sia davvero passata.",
+    "Every decision needs<br><em>a second explainer.</em>":
+        "Ogni decisione ha bisogno<br><em>di una seconda persona che la spieghi.</em>",
+    "BusFactor shows which decisions only one teammate can explain, and helps you fix that.":
+        "BusFactor mostra quali decisioni sa spiegare un solo compagno e ti aiuta a risolvere il problema.",
     "Decision coverage": "Copertura delle decisioni", "Single points of failure": "Punti singoli di fallimento",
     "Teaching missions": "Missioni di insegnamento", "Decisions verified": "Decisioni verificate",
     "quotes checked on their page": "citazioni controllate nella loro pagina",
@@ -187,8 +185,10 @@ IT = {
     "no change yet": "nessun cambiamento", "decisions only one person can explain": "decisioni che sa spiegare "
     "una sola persona",
     "{n} can explain it": "{n} sanno spiegarla", "Next:": "Prossimo passo:",
-    "The ring fills as more decisions get a second person who can explain them.":
-        "L'anello si riempie man mano che più decisioni hanno una seconda persona che sa spiegarle.",
+    "A stop turns green once a second person can explain the decision.":
+        "Una fermata diventa verde quando una seconda persona sa spiegare la decisione.",
+    "Route of {m} decisions: {n} have a second explainer":
+        "Linea di {m} decisioni: {n} hanno una seconda persona che sa spiegarle",
     "Export": "Esporta",
     "Download team report (Markdown)": "Scarica il report del team (Markdown)",
     "Download decisions (CSV)": "Scarica le decisioni (CSV)",
@@ -237,8 +237,10 @@ IT = {
 IT.update({
     # accessibility / coverage verdict
     "Text version of the map": "Versione testuale della mappa",
-    "3D map of the decisions and who can explain them (text version below)":
-        "Mappa 3D delle decisioni e di chi sa spiegarle (versione testuale qui sotto)",
+    "Route map of the decisions and how many people can explain each (text version above)":
+        "Mappa delle linee: le decisioni e quante persone sanno spiegarle (versione testuale qui sopra)",
+    "First person who can explain it": "Prima persona che sa spiegarla", "Second person": "Seconda persona",
+    "Nobody yet": "Ancora nessuno", "Report": "Relazione",
     "Nothing has been assessed yet.": "Ancora nulla è stato valutato.",
     "Members can take a private check on the Private Check page.":
         "I membri possono fare una verifica privata nella pagina Verifica privata.",
@@ -343,7 +345,7 @@ IT.update({
     "You are up to date. Practise with the defense simulator before the oral.":
         "Sei in pari. Allenati con il simulatore prima della discussione.",
     "Start the guided tour": "Avvia il tour guidato", "Decisions at a glance": "Decisioni in sintesi",
-    "Show the 3D map (optional)": "Mostra la mappa 3D (facoltativa)",
+    "Show the route map (optional)": "Mostra la mappa delle linee (facoltativa)",
     # private check
     "Questions about decisions you didn't make. Your answers and feedback are private to you.":
         "Domande su decisioni che non hai preso tu. Risposte e feedback sono privati.",
@@ -589,13 +591,13 @@ IT.update({
 })
 
 
-# ---- guided tour (the robot)
+# ---- guided tour (the tram)
 IT.update({
     "Start the tutorial": "Avvia il tutorial", "Stop the tutorial": "Ferma il tutorial",
     "Take the 2-minute tutorial": "Fai il tutorial di 2 minuti",
     "Next": "Avanti", "Back": "Indietro", "Skip tour": "Salta il tour", "Done": "Fatto",
-    "Step {n} of {m}": "Passo {n} di {m}", "Walking over…": "Sto arrivando…", "Tutorial": "Tutorial",
-    "Hi, I'm Bus!": "Ciao, sono Bus!",
+    "Step {n} of {m}": "Passo {n} di {m}", "Riding over…": "Sto arrivando…", "Tutorial": "Tutorial",
+    "Hi, I'm Tram 2!": "Ciao, sono il Tram 2!",
     "I'll walk you through BusFactor in about two minutes. It helps a group project check that everyone can explain the "
     "key decisions, not only their own part. Press Next, or use the arrow keys.":
         "Ti accompagno in BusFactor in circa due minuti. Aiuta un progetto di gruppo a verificare che tutti sappiano "
@@ -690,8 +692,8 @@ IT.update({
     "Stop the model": "Ferma il modello",
     "Disconnects the model now. No more calls are sent; questions fall back to the fixed templates.":
         "Scollega subito il modello. Non vengono inviate altre chiamate; le domande tornano ai modelli fissi.",
-    "A small robot walks you through the app in about two minutes.":
-        "Un piccolo robot ti accompagna nell'app in circa due minuti.",
+    "A little tram rides you through the app in about two minutes.":
+        "Un piccolo tram ti accompagna nell'app in circa due minuti.",
 })
 
 

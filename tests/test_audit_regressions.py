@@ -124,7 +124,8 @@ def test_status_pills_carry_an_icon_as_well_as_a_colour():
 def test_italian_view_translates_the_generated_explanations():
     out = text(open_app("M01", "3. Team Coverage", "it"))
     assert "3 decisioni dipendono da una sola persona." in out
-    assert "Solo 1 membro l'ha dimostrata" in out and "Prossimo passo:" in out
+    assert "Prossimo passo:" in out
+    assert "Propose a teaching mission so a second member learns it" not in out     # the next step is translated too
     assert "Only 1 member has demonstrated it" not in out
 
 

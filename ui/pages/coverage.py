@@ -13,7 +13,7 @@ from ui.theme import (
     COVERAGE_PILL,
 )
 from ui.widgets import (
-    coverage_text, dlabel, esc, next_step_card, page_header, page_nav, pill, privacy_panel, ring, show,
+    coverage_text, dlabel, esc, next_step_card, page_header, page_nav, pill, privacy_panel, route, show,
 )
 
 
@@ -29,16 +29,12 @@ def render() -> None:
 
     start = base or {"numerator": report.numerator, "denominator": report.denominator, "spof": report.spof_decision_ids}
     gained = report.numerator - start["numerator"]
-    spof_drop = len(start.get("spof", [])) - len(report.spof_decision_ids)
     stats = [
         (t("Since the start"),
          f'<span class="small">{esc(coverage_text(start["numerator"], start["denominator"]))} \u2192 '
          f'{esc(coverage_text(report.numerator, report.denominator))}</span>',
          (t("<b>+1</b> decision covered") if gained == 1 else t("<b>+{n}</b> decisions covered").format(n=gained))
          if gained > 0 else t("no change yet")),
-        (t("Decisions only 1 person can explain"), str(len(report.spof_decision_ids)),
-         t("<b>−{n}</b> since start").format(n=spof_drop) if spof_drop > 0
-         else t("decisions only one person can explain")),
     ]
     tiles = "".join(f'<div><div class="k">{k}</div><div class="v{" small" if "small" in v else ""}">{v}</div>'
                     f'<div class="s">{sub}</div></div>' for k, v, sub in stats)
@@ -56,10 +52,10 @@ def render() -> None:
         vnext = t("Keep it fresh: practise a new 'what if' before the defense.")
     show(f'<div class="bf-verdict {vkind}" role="status"><span class="vi" aria-hidden="true">{vicon}</span>'
          f'<div><b>{esc(vmain)}</b><span class="next">{esc(vnext)}</span></div></div>')
-    show(f'<div class="bf-panel">{ring(report.numerator, report.denominator, start["numerator"])}'
-         f'<div class="bf-pstats">{tiles}</div>'
-         f'<div class="note">{esc(t("The ring fills as more decisions get a second person who can explain them."))}'
-         '</div></div>')
+    status_now = {c.decision_id: c.status for c in report.per_decision}
+    improved = [d for d in start.get("spof", []) if status_now.get(d) == "covered"]
+    show(f'<div class="bf-panel">{route(report.per_decision, improved)}'
+         f'<div class="bf-pstats">{tiles}</div></div>')
 
     confirmed = [d for d in cx.cards.values() if d.review_status == ReviewStatus.verified]
     unconfirmed_note = (t(" · {n} not confirmed yet, so not counted").format(n=len(cx.cards) - len(confirmed))
@@ -75,17 +71,17 @@ def render() -> None:
         with st.container(border=True):
             label, kind = ("Not confirmed", "gray") if unconfirmed else COVERAGE_PILL[c.status]
             n = len(c.demonstrated_by)
-            left, mid, right = st.columns([4.5, 1.6, 1.8])
+            left, mid, right = st.columns([4.5, 1.3, 2])
             left.markdown(f"**{dlabel(c.decision_id)} · {cx.cards[c.decision_id].title}**")
             with mid:
                 dots = "".join('<i class="on"></i>' if k < n else "<i></i>" for k in range(team_size))
-                show(f'<div class="bf-dots2 {c.status}" title="{n} of {team_size}">{dots}</div>'
-                     f'<span class="bf-muted">{esc(t("{n} can explain it").format(n=n))}</span>')
+                show(f'<div class="bf-dots2 {c.status}" role="img" aria-label="{n} / {team_size}" title="{n} / {team_size}">{dots}</div>')
             with right:
                 show(pill(label, kind))
             why, step = (("It is not confirmed or has no verified source, so it is not counted.",
                           "Review it in Project Setup.") if unconfirmed else explain_status(c))
-            show(f'<div class="bf-muted">{esc(tr_dynamic(why))} <b>{esc(t("Next:"))}</b> {esc(tr_dynamic(step))}</div>')
+            lead = f"{esc(tr_dynamic(why))} " if unconfirmed else ""
+            show(f'<div class="bf-muted">{lead}<b>{esc(t("Next:"))}</b> {esc(tr_dynamic(step))}</div>')
 
     st.subheader(t("Export"))
     slug = "".join(ch if ch.isalnum() else "_" for ch in (orc.project().title if orc.project() else "team")).strip("_")

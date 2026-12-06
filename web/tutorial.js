@@ -1,5 +1,5 @@
-/* BusFactor guided tour: a tiny 3D robot (CSS 3D, no library) walks to each part of the app and writes the help in a
-   thought cloud above its head. It runs in the page itself (st.html with JavaScript) or from a zero-height iframe on older
+/* BusFactor guided tour: a little tram (inline SVG, no library) rides to each part of the app and writes the help in a
+   speech bubble above it. It runs in the page itself (st.html with JavaScript) or from a zero-height iframe on older
    Streamlit versions; either way it reaches the app through W/D below. Everything shown comes from __CONFIG__ (steps,
    translated text, colours); text is inserted with textContent, never as HTML. */
 (function () {
@@ -18,112 +18,88 @@
 
   const C = CFG.colors;
   const css = `
-  #bft-root { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; font-family: "IBM Plex Sans", system-ui, sans-serif; }
-  #bft-veil { position: fixed; inset: 0; background: rgba(8,6,4,.38); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  #bft-root { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; font-family: "Overpass", system-ui, sans-serif; }
+  #bft-veil { position: fixed; inset: 0; background: rgba(13,28,36,.34); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
               opacity: 0; transition: opacity .55s ease; pointer-events: none; }
   #bft-veil.on { opacity: 1; }
-  #bft-robot.jump .scene { animation: bftJump 1.05s cubic-bezier(.3,.1,.5,1) both; }
-  @keyframes bftJump { 0% { transform: translateY(-115vh) rotate(-12deg); } 52% { transform: translateY(0) scale(1.08,.88); }
-    64% { transform: translateY(-34px) scale(.96,1.05); } 80% { transform: translateY(0) scale(1.05,.93); } 100% { transform: none; } }
-  #bft-hl { position: fixed; border: 3px solid ${C.hi}; border-radius: 12px; box-shadow: 0 0 0 4px ${C.glow}, 0 0 28px ${C.glow};
+  #bft-hl { position: fixed; border: 4px solid ${C.hi}; border-radius: 14px; box-shadow: 0 0 0 5px ${C.glow};
             transition: all .35s ease; opacity: 0; pointer-events: none; }
   #bft-hl.on { opacity: 1; animation: bftPulse 1.6s ease-in-out infinite; }
-  @keyframes bftPulse { 50% { box-shadow: 0 0 0 8px ${C.glow}, 0 0 36px ${C.glow}; } }
-  #bft-robot { position: fixed; left: 0; top: 0; width: 70px; height: 96px; pointer-events: none; will-change: transform; }
-  #bft-robot .scene { position: absolute; inset: 0; perspective: 420px; }
-  #bft-robot .robo { position: absolute; left: 5px; top: 0; width: 60px; height: 90px; transform-style: preserve-3d;
-                     transform: rotateX(-8deg) rotateY(var(--face, 0deg)); transition: transform .5s ease; }
-  #bft-robot .shadow { position: absolute; left: 8px; bottom: 0; width: 54px; height: 12px; border-radius: 50%;
-                       background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); }
-  .bfc { position: absolute; transform-style: preserve-3d; }
-  .bfc .f { position: absolute; backface-visibility: hidden; }
-  .eye { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: ${C.eye}; box-shadow: 0 0 6px ${C.eye}; }
-  .part-body { animation: bftBob 2.4s ease-in-out infinite; transform-style: preserve-3d; }
-  .walking .part-body { animation: bftStep .36s ease-in-out infinite; }
-  .arm, .leg { transform-origin: 50% 0; }
-  .walking .armL, .walking .legR { animation: bftSwingA .36s ease-in-out infinite; }
-  .walking .armR, .walking .legL { animation: bftSwingB .36s ease-in-out infinite; }
-  .talking .armR { animation: bftWave 1.1s ease-in-out infinite; transform-origin: 50% 0; }
-  .ant { animation: bftBlink 1.8s steps(2) infinite; }
-  @keyframes bftBob { 50% { transform: translateY(-2px); } }
-  @keyframes bftStep { 50% { transform: translateY(-4px); } }
-  @keyframes bftSwingA { 0%,100% { transform: rotateX(-34deg); } 50% { transform: rotateX(34deg); } }
-  @keyframes bftSwingB { 0%,100% { transform: rotateX(34deg); } 50% { transform: rotateX(-34deg); } }
-  @keyframes bftWave { 0%,100% { transform: rotateX(-10deg) rotateZ(-8deg); } 50% { transform: rotateX(-150deg) rotateZ(8deg); } }
-  @keyframes bftBlink { 50% { filter: brightness(1.7); } }
+  @keyframes bftPulse { 50% { box-shadow: 0 0 0 10px ${C.glow}; } }
+  #bft-tram { position: fixed; left: 0; top: 0; width: 96px; height: 64px; pointer-events: none; will-change: transform; }
+  #bft-tram .car { position: absolute; inset: 0; transform: scaleX(var(--face, 1)); transition: transform .35s ease; }
+  #bft-tram svg { width: 96px; height: 64px; overflow: visible; display: block; }
+  #bft-tram .body { animation: bftIdle 2.6s ease-in-out infinite; }
+  #bft-tram.walking .body { animation: bftRide .3s ease-in-out infinite; }
+  #bft-tram .wheel { transform-box: fill-box; transform-origin: center; }
+  #bft-tram.walking .wheel { animation: bftSpin .45s linear infinite; }
+  #bft-tram.talking .lamp { animation: bftBlink .8s steps(2) infinite; }
+  #bft-tram.jump .car { animation: bftArrive 1.05s cubic-bezier(.2,.7,.25,1) both; }
+  @keyframes bftIdle { 50% { transform: translateY(-1px); } }
+  @keyframes bftRide { 50% { transform: translateY(-2px); } }
+  @keyframes bftSpin { to { transform: rotate(360deg); } }
+  @keyframes bftBlink { 50% { opacity: .25; } }
+  @keyframes bftArrive { 0% { transform: translateX(110vw); } 80% { transform: translateX(-10px); } 100% { transform: none; } }
   #bft-bubble { position: fixed; width: 340px; max-width: calc(100vw - 24px); background: ${C.bubble}; color: ${C.bubbleText};
-                border-radius: 22px; padding: 14px 16px 12px; pointer-events: auto; box-shadow: 0 10px 34px rgba(0,0,0,.5);
+                border-radius: 22px; padding: 14px 16px 12px; pointer-events: auto; box-shadow: 0 14px 34px rgba(13,28,36,.28); border: 2px solid ${C.hi};
                 transition: opacity .18s ease, transform .22s ease; opacity: 0; transform: scale(.92); transform-origin: 40px 100%;
                 pointer-events: none; }
   #bft-bubble.on { opacity: 1; transform: none; pointer-events: auto; }
-  #bft-bubble .tail { position: absolute; border-radius: 50%; background: ${C.bubble}; box-shadow: 0 4px 10px rgba(0,0,0,.35); }
+  #bft-bubble .tail { position: absolute; border-radius: 50%; background: ${C.bubble}; border: 2px solid ${C.hi}; }
   #bft-bubble .tail.a { width: 14px; height: 14px; } #bft-bubble .tail.b { width: 8px; height: 8px; }
-  #bft-bubble h3 { margin: 0 0 6px; font: 700 15px/1.25 "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif; color: ${C.bubbleText}; }
+  #bft-bubble h3 { margin: 0 0 6px; font: 800 16px/1.25 "Overpass", system-ui, sans-serif; color: ${C.bubbleText}; }
   #bft-bubble p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; min-height: 3em; color: ${C.bubbleText}; }
   #bft-bubble p .pen { display: inline-block; animation: bftPen .5s steps(2) infinite; }
   @keyframes bftPen { 50% { opacity: 0; } }
   #bft-bubble .row { display: flex; align-items: center; gap: 8px; }
   #bft-bubble .count { flex: 1; font-size: 12px; opacity: .75; white-space: nowrap; }
   #bft-bubble button { font: 600 13px/1 inherit; border: 0; border-radius: 999px; padding: 8px 12px; white-space: nowrap; cursor: pointer;
-                       background: transparent; color: ${C.bubbleText}; border: 1px solid ${C.bubbleText}55; }
+                       background: transparent; color: ${C.bubbleText}; border: 1.5px solid color-mix(in srgb, ${C.bubbleText} 35%, transparent); }
   #bft-bubble button.primary { background: ${C.accent}; color: ${C.onAccent}; border-color: ${C.accent}; }
   #bft-bubble button:focus-visible { outline: 3px solid ${C.accent}; outline-offset: 2px; }
   #bft-bubble button.link { border: 0; text-decoration: underline; padding: 8px 4px; opacity: .8; }
   @media (prefers-reduced-motion: reduce) {
-    #bft-hl.on, #bft-robot.jump .scene, .part-body, .walking .part-body, .walking .arm, .walking .leg, .talking .armR, .ant { animation: none !important; }
-    #bft-bubble, #bft-hl, #bft-veil, #bft-robot .robo { transition: none !important; }
+    #bft-hl.on, #bft-tram .car, #bft-tram .body, #bft-tram .wheel, #bft-tram .lamp { animation: none !important; }
+    #bft-bubble, #bft-hl, #bft-veil, #bft-tram .car { transition: none !important; }
   }`;
   const style = D.createElement('style'); style.id = 'bft-style'; style.textContent = css; D.head.appendChild(style);
 
   const root = D.createElement('div'); root.id = 'bft-root';
   const veil = D.createElement('div'); veil.id = 'bft-veil';
   const hl = D.createElement('div'); hl.id = 'bft-hl';
-  const robot = D.createElement('div'); robot.id = 'bft-robot'; robot.setAttribute('aria-hidden', 'true');
+  const robot = D.createElement('div'); robot.id = 'bft-tram'; robot.setAttribute('aria-hidden', 'true');
   const bubble = D.createElement('div'); bubble.id = 'bft-bubble'; bubble.setAttribute('role', 'dialog');
   bubble.setAttribute('aria-label', CFG.ui.dialog); bubble.setAttribute('aria-live', 'polite');
   root.append(veil, hl, robot, bubble); D.body.appendChild(root);
 
-  /* ---------- the robot: boxes built from six faces each ---------- */
-  function shade(hex, f) {
-    const n = parseInt(hex.slice(1), 16);
-    const c = v => Math.max(0, Math.min(255, Math.round(v * f)));
-    return 'rgb(' + c(n >> 16) + ',' + c((n >> 8) & 255) + ',' + c(n & 255) + ')';
-  }
-  function cube(w, h, d, color, cls, left, top, z) {
-    const el = D.createElement('div'); el.className = 'bfc ' + (cls || '');
-    el.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + left + 'px;top:' + top + 'px;' +
-      (z ? 'transform:translateZ(' + z + 'px);' : '');
-    const faces = [
-      ['front', w, h, 'translateZ(' + d / 2 + 'px)', 1.0], ['back', w, h, 'rotateY(180deg) translateZ(' + d / 2 + 'px)', .62],
-      ['right', d, h, 'rotateY(90deg) translateZ(' + w / 2 + 'px)', .8], ['left', d, h, 'rotateY(-90deg) translateZ(' + w / 2 + 'px)', .72],
-      ['top', w, d, 'rotateX(90deg) translateZ(' + d / 2 + 'px)', 1.18], ['bottom', w, d, 'rotateX(-90deg) translateZ(' + h / 2 + 'px)', .5]];
-    faces.forEach(([name, fw, fh, tr, f]) => {
-      const face = D.createElement('div'); face.className = 'f ' + name;
-      face.style.cssText = 'width:' + fw + 'px;height:' + fh + 'px;left:' + (w - fw) / 2 + 'px;top:' + (h - fh) / 2 + 'px;' +
-        'transform:' + tr + ';background:' + shade(color, f) + ';' + (name === 'front' ? 'border-radius:3px;' : '');
-      el.appendChild(face);
+  /* ---------- the tram: one inline SVG, drawn facing right (built node by node, never parsed from a string) ---------- */
+  (function buildTram() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const make = (parent, name, attrs) => {
+      const e = D.createElementNS(NS, name);
+      Object.keys(attrs).forEach(k => e.setAttribute(k, attrs[k]));
+      parent.appendChild(e); return e;
+    };
+    const car = D.createElement('div'); car.className = 'car';
+    const svg = make(car, 'svg', { viewBox: '0 0 96 64', 'aria-hidden': 'true' });
+    make(svg, 'ellipse', { cx: 48, cy: 60, rx: 42, ry: 3.5, fill: 'rgba(13,28,36,.22)' });
+    make(svg, 'path', { d: 'M40 14 L50 3 L60 14 M45 3 H55', fill: 'none', stroke: C.wheel, 'stroke-width': 2.4,
+                        'stroke-linecap': 'round', 'stroke-linejoin': 'round' });                // pantograph
+    const body = make(svg, 'g', { class: 'body' });
+    make(body, 'path', { d: 'M6 18 Q6 13 11 13 H78 Q92 13 92 30 V44 Q92 49 87 49 H11 Q6 49 6 44 Z', fill: C.tram });
+    [11, 30, 49].forEach(x => make(body, 'rect', { x: x, y: 19, width: 15, height: 13, rx: 3, fill: C.window }));
+    make(body, 'path', { d: 'M69 19 H80 Q87 19 88 31 H69 Z', fill: C.window });                  // windscreen
+    make(body, 'rect', { x: 6, y: 38, width: 86, height: 4, fill: C.stripe });                     // the second line
+    make(body, 'circle', { class: 'lamp', cx: 88, cy: 44, r: 2.4, fill: '#FFE08A' });
+    const sign = make(body, 'text', { x: 18.5, y: 29.5, 'font-size': 8, 'font-weight': 800, 'text-anchor': 'middle',
+                                      fill: C.tram, 'font-family': 'Overpass, sans-serif' });
+    sign.textContent = '2';                                                                          // route number
+    [24, 72].forEach(cx => {
+      const w = make(svg, 'g', { class: 'wheel' });
+      make(w, 'circle', { cx: cx, cy: 51, r: 6, fill: C.wheel });
+      make(w, 'path', { d: 'M' + cx + ' 46 V56 M' + (cx - 5) + ' 51 H' + (cx + 5), stroke: C.window, 'stroke-width': 1.6 });
     });
-    return el;
-  }
-  (function buildRobot() {
-    const scene = D.createElement('div'); scene.className = 'scene';
-    const sh = D.createElement('div'); sh.className = 'shadow';
-    const robo = D.createElement('div'); robo.className = 'robo';
-    const body = D.createElement('div'); body.className = 'part-body bfc';
-    body.style.cssText = 'left:0;top:0;width:60px;height:90px;';
-    const head = cube(30, 24, 24, C.robot, 'head', 15, 14, 0);
-    const plate = cube(24, 14, 2, C.plate, '', 3, 5, 12.5); head.appendChild(plate);
-    const eyeL = D.createElement('div'); eyeL.className = 'eye'; eyeL.style.cssText = 'left:6px;top:8px;transform:translateZ(14px);';
-    const eyeR = D.createElement('div'); eyeR.className = 'eye'; eyeR.style.cssText = 'left:18px;top:8px;transform:translateZ(14px);';
-    head.append(eyeL, eyeR);
-    const ant = cube(3, 9, 3, C.plate, '', 13.5, 5, 0);
-    const ball = cube(7, 7, 7, C.eye, 'ant', 11.5, 0, 0);
-    const torso = cube(32, 28, 20, C.robot, '', 14, 40, 0);
-    const chest = cube(10, 8, 2, C.eye, 'ant', 11, 8, 10.5); torso.appendChild(chest);
-    const armL = cube(8, 24, 8, C.robot2, 'arm armL', 6, 41, 0), armR = cube(8, 24, 8, C.robot2, 'arm armR', 46, 41, 0);
-    const legL = cube(11, 22, 11, C.robot2, 'leg legL', 17, 68, 0), legR = cube(11, 22, 11, C.robot2, 'leg legR', 32, 68, 0);
-    body.append(legL, legR, torso, armL, armR, head, ant, ball);
-    robo.appendChild(body); scene.append(sh, robo); robot.appendChild(scene);
+    robot.appendChild(car);
   })();
 
   /* ---------- finding things in the app ---------- */
@@ -158,13 +134,13 @@
   }
 
   /* ---------- placing the robot, the highlight and the cloud ---------- */
-  const RW = 70, RH = 96, BW = 340;
+  const RW = 96, RH = 64, BW = 340;
   let cur = { x: Math.max(20, W.innerWidth - 120), y: Math.max(60, W.innerHeight - 140) };
   let target = null, idx = startAt, typing = null, walkTimer = null, token = 0, destroyed = false;
 
   function place(x, y) { robot.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; cur = { x: x, y: y }; }
   place(cur.x, cur.y);
-  let entering = !REDUCED && !hadTour && startAt === 0;   // first time: the robot jumps in over a blurred page
+  let entering = !REDUCED && !hadTour && startAt === 0;   // first time: the tram rolls in over a blurred page
   if (entering) robot.style.visibility = 'hidden';
 
   function standPoint(r) {
@@ -203,8 +179,7 @@
   }
   function walkTo(p, done) {
     const dx = p.x - cur.x, dy = p.y - cur.y, dist = Math.hypot(dx, dy);
-    robot.style.setProperty('--face', (dx > 8 ? 38 : dx < -8 ? -38 : 0) + 'deg');
-    robot.querySelector('.robo').style.setProperty('--face', (dx > 8 ? 38 : dx < -8 ? -38 : 0) + 'deg');
+    if (Math.abs(dx) > 8) robot.style.setProperty('--face', dx > 0 ? 1 : -1);   // the tram faces the way it rides
     if (REDUCED || dist < 6) { place(p.x, p.y); done(); return; }
     const ms = Math.min(1700, 450 + dist * 1.6);
     robot.style.transition = 'transform ' + ms + 'ms cubic-bezier(.45,.05,.3,1)';
