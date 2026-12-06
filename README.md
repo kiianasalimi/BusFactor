@@ -2,11 +2,10 @@
 
 # BusFactor
 
-### Your grade is shared. Your understanding shouldn't be isolated.
+### Every decision needs a second explainer.
 
 An AI agent that finds the project decisions only one teammate can explain, organises peer teaching between teammates, and verifies the transfer with a new question.
 
-[![Tests](https://github.com/Sajjad-Shahali/BusFactor_Reply_ai_on_campus/actions/workflows/tests.yml/badge.svg)](https://github.com/Sajjad-Shahali/BusFactor_Reply_ai_on_campus/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Pydantic](https://img.shields.io/badge/Models-Pydantic%202-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
@@ -22,9 +21,14 @@ An AI agent that finds the project decisions only one teammate can explain, orga
 
 </div>
 
-![BusFactor on a real course report: five decisions read from a two-column PDF, private checks, a peer-teaching mission and a retest move coverage from 0/5 to 1/5](docs/demo.gif)
+> **About this version.** BusFactor was built by our team for the Reply Student Tech Clash 2026 (AI on Campus); the original
+> repository is [Sajjad-Shahali/BusFactor_Reply_ai_on_campus](https://github.com/Sajjad-Shahali/BusFactor_Reply_ai_on_campus).
+> This version keeps the idea and the logic and gives the app a new look, **Dusk**: every key decision is a stop on the
+> project's route, and a stop is safe once two lines (two people who can explain it) run through it.
 
-<sub>The GIF uses a real machine-learning course report, read by a connected model (Claude Code on this computer). The team members are placeholders (Member A to D) and the answers were written for the recording.</sub>
+![BusFactor on the demo project: private checks, a peer-teaching mission and a retest move coverage from 1/5 to 2/5](docs/demo.gif)
+
+<sub>Frames captured from the running app on the synthetic demo data (a fictional project, members A to D, offline mode). The answers were written for the recording.</sub>
 
 ---
 
@@ -134,26 +138,25 @@ In the demo, coverage starts at **1/5**. Member B teaches Member D why the team 
 | Who can see what | One panel on the main pages says exactly who sees answers, coverage, sessions, reviews and the log. |
 | English and Italian interface | Switch in the sidebar; the page you are on and your identity are kept. |
 | Offline demo mode | Runs with no API key on synthetic data. |
-| Guided tutorial | A small 3D robot walks around the app, switches pages for you and writes the help for each step in a thought cloud. Start it from the sidebar. |
+| Guided tutorial | A little tram rides around the app, switches pages for you and writes the help for each step in a speech bubble. Start it from the sidebar. |
 | Connect a model | Claude, OpenAI/Codex models, a local model, or the Claude Code / Codex tools already installed on your computer, connected from the sidebar for one browser session. The model then writes the questions and retest scenarios and scores answers. |
 | Quick quiz | Five model-written questions in a row in the Defense simulator; practice only. |
 | Docker image | `docker compose up` and open <http://localhost:8501>. |
 
 ## Screenshots
 
-The loop above, as the app shows it. The screenshots below use the synthetic demo data in offline demo mode; the GIF above uses a real report.
+The loop above, as the app shows it. All screenshots use the synthetic demo data in offline demo mode.
 
 | | |
 |---|---|
 | **1. Project Setup**: decision cards with their sources<br>![Project Setup](docs/screenshots/02_project_setup.png) | **2. Private Check**: each member sees only their own questions<br>![Private Check](docs/screenshots/03_private_check.png) |
 | **3. Team Coverage**: who can explain which decision<br>![Team Coverage](docs/screenshots/04_team_coverage.png) | **4. Teach Each Other**: consent-gated peer-teaching missions<br>![Teach Each Other](docs/screenshots/05_teach_each_other.png) |
 | **5. Defense Retest**: a new question, no hints<br>![Defense Retest](docs/screenshots/06_defense_retest.png) | **6. Evidence & Limits**: sources, action log and limits<br>![Evidence and Limits](docs/screenshots/07_evidence_limits.png) |
-| **After the retest**: coverage 2/5, one single point of failure fewer<br>![Coverage after the retest](docs/screenshots/08_coverage_after_retest.png) | **Italian interface**: same page, same numbers<br>![Italian interface](docs/screenshots/09_italian_coverage.png) |
-| **Human review queue**: answers without names, scored by a reviewer<br>![Review queue](docs/screenshots/10_review_queue.png) | **Defense simulator**: a mock oral, practice only<br>![Defense simulator](docs/screenshots/12_defense_simulator.png) |
-| **Empty states** say what to do next<br>![Empty state](docs/screenshots/13_empty_state.png) | **Teaching session**: checklist and conversation starters<br>![Teaching session](docs/screenshots/14_teaching_session.png) |
-| **The retest follows the session**: until it is held, the page says so<br>![Retest gate](docs/screenshots/15_retest_gate.png) | **On a phone**: the verdict first, stats stacked<br><img src="docs/screenshots/11_mobile_coverage.png" alt="Team Coverage on a phone" width="260"> |
+| **After the retest**: coverage 2/5, one decision fewer that depends on one person<br>![Coverage after the retest](docs/screenshots/08_coverage_after_retest.png) | **Italian interface**: same page, same numbers<br>![Italian interface](docs/screenshots/09_italian_coverage.png) |
+| **Empty states** say what to do next<br>![Empty state](docs/screenshots/13_empty_state.png) | **The retest follows the session**: until it is held, the page says so<br>![Retest gate](docs/screenshots/15_retest_gate.png) |
+| **Overview**: one headline, four numbers, the next step<br>![Overview](docs/screenshots/01_overview.png) | **On a phone**: the verdict first, the route turns vertical<br><img src="docs/screenshots/11_mobile_coverage.png" alt="Team Coverage on a phone" width="260"> |
 
-There is also a static landing page, `web/index.html`, with a 3D knowledge map (`web/knowledge_map.html`). Open it in a browser; "Open the demo" links to the Streamlit app.
+There is also a static landing page, `web/index.html`, with an animated route of the demo story; the Overview page can also show a route map (`web/knowledge_map.html`). Open it in a browser; "Open the demo" links to the Streamlit app.
 
 ## Quick start
 
@@ -210,7 +213,6 @@ Settings live in `.env` (copy it from `.env.example`; never commit it).
 | `LLM_API_KEY` | empty | API key for a server-wide model, needed only when `DEMO_MODE=false`. A local model needs none. |
 | `LLM_BASE_URL` | empty | `openai` provider only: the endpoint, for example `http://localhost:11434/v1` for Ollama. |
 | `BUSFACTOR_ALLOW_PRIVATE_LLM_URLS` | `false` | Allow a model on a private network. Link-local and cloud-metadata addresses stay blocked. |
-| `BUSFACTOR_PALETTE` | `brass` | Colour palette: `brass` (default), `classic`, `forest`, `teal`, `rose`, or the flat `mono`, `bordeaux`, `olive`, `slate` (see [Colour palettes](#colour-palettes)). |
 | `LLM_MODEL` | `claude-opus-5-5` | Model used for extracting decisions, writing questions and grading answers. |
 | `BUSFACTOR_DB` | `busfactor.db` in the repo root | Optional path to the SQLite database. |
 | `BUSFACTOR_UPLOADS` | `uploads/` in the repo root | Optional folder for uploaded project documents. |
@@ -220,6 +222,8 @@ Settings live in `.env` (copy it from `.env.example`; never commit it).
 > With a model connected (from the sidebar or with `DEMO_MODE=false`), the project text and the students' answers are sent to the provider. Only use files you are allowed to share and members who agreed to take part.
 
 ## Using it for your own project
+
+Want to try it first? `data/samples/greenhouse_report.md` is a short fictional project report (five decisions, one per page) you can upload in step 1.
 
 1. **Project Setup → Start a new project**: title, course, the report (PDF, Markdown or text) and the team's names. The project is added next to the demo; nothing is deleted. Switch projects in the sidebar. The app shows every member's **access code once**: save them.
 2. **Add decisions**: by hand (paste the exact quote and its page; it is checked against the document), or let the live model propose up to 5. Every card starts as *proposed*. A member checks the quote, declares the owner and confirms it. Only confirmed cards are ever assessed.
@@ -245,20 +249,18 @@ The demo is a fictional team, so it has no sign-in: "Who are you?" is a dropdown
 ## Guided tutorial
 
 Not sure what to press first? Click **Start the tutorial** in the sidebar (or **Take the 2-minute tutorial** on the Overview).
-A small 3D robot called Bus walks to each part of the app, highlights it, **switches to the next page by itself** and writes
-the help in a thought cloud above its head: pick a project, pick who you are, the six pages, "Your next step", the four
+A little tram called Tram 2 rides to each part of the app, highlights it, **switches to the next page by itself** and writes
+the help in a speech bubble above it: pick a project, pick who you are, the six pages, "Your next step", the four
 numbers, then each page in turn and, last, the optional model connection. 16 short steps, about two minutes.
 
-![The tutorial robot](docs/screenshots/16_tutorial_robot.png)
+![The tram tutorial walking through the app](docs/tutorial.gif)
 
-- **Controls:** Next / Back / Skip tour in the cloud, the arrow keys, Esc to leave. It is available in English and Italian.
-- **How it is built:** pure CSS 3D (no library) in `web/tutorial.js`, started by `ui/tutorial.py` only while the tour is on. The
-  steps point at parts of the page by CSS selector or by a button's text; if something is not on screen the robot says the
+- **Controls:** Next / Back / Skip tour in the bubble, the arrow keys, Esc to leave. It is available in English and Italian.
+- **How it is built:** one inline SVG built node by node (no library) in `web/tutorial.js`, started by `ui/tutorial.py` only while the tour is on. The
+  steps point at parts of the page by CSS selector or by a button's text; if something is not on screen the tram says the
   step from the middle of the page, so it never gets stuck. Help text is inserted as plain text, never as HTML.
-- **Accessibility:** the cloud is a labelled dialog with keyboard control, and users who prefer reduced motion get no walking
-  or bobbing animation (the robot just appears at each step).
-
-![Tutorial walk-through](docs/tutorial.gif)
+- **Accessibility:** the bubble is a labelled dialog with keyboard control, and users who prefer reduced motion get no riding
+  or wheel animation (the tram just appears at each step).
 
 ## Connect a model
 
@@ -316,27 +318,17 @@ For a whole server, set `LLM_PROVIDER`, `LLM_API_KEY` (and `LLM_BASE_URL`) and `
 that the server already has a model. "Codex" here means the OpenAI models served through the API; the Codex command-line
 tool itself is not driven by the app.
 
-## Colour palettes
+## Look and colours
 
-The stylesheet is written in roles (background, surface, accent fill, accent text, second accent), so a palette only says what
-each role looks like. Status colours (green fine, red risk, amber attention) are not part of a palette and keep their meaning.
-Choose one with `BUSFACTOR_PALETTE`; the default, `brass`, matches `.streamlit/config.toml`. For another palette set the same primary colour in that file (the flags
-`ui.palettes.streamlit_theme_flags("<name>")` print the matching values). Every palette is tested for contrast: white text on
-every button fill and accent and muted text on every background are at least 4.5:1.
-
-| Name | Look |
-|---|---|
-| `brass` (default) | Espresso & Brass: warm brown-black, brass buttons, sage secondary |
-| `classic` | the original navy with blue and green |
-| `forest` | deep green-black, emerald buttons, gold highlights |
-| `teal` | ink teal, deep-teal buttons, lime accents |
-| `rose` | neutral graphite, rose buttons, gold secondary |
-| `mono` | flat: neutral black and grey, signal-yellow highlights and buttons |
-| `bordeaux` | flat: wine-black, wine buttons, cream highlights |
-| `olive` | flat: olive-black, olive buttons, sand highlights |
-| `slate` | flat: cool slate, slate-teal buttons, amber highlights |
-
-"Flat" palettes switch off every gradient, glow and grid texture and use solid colours only.
+The **Dusk** theme is dark only: deep blue-grey surfaces (background `#152039`, cards `#24324F`, sidebar `#111A2F`) with a
+lavender accent (`#9CA1F4`) and a support indigo (`#7E86DB`). All colours live in `ui/palettes.py` and reach the stylesheet
+(`ui/theme.py`) as CSS variables; `.streamlit/config.toml` carries the same values in `[theme]` and `[theme.sidebar]` for
+Streamlit's own widgets. Each colour has one job: lavender marks only what to do next and where you are (primary buttons, the
+current page, the next-step card); white and grey draw structure; indigo is the second explainer; status colours (mint covered,
+amber for one explainer and for attention, grey nobody yet) keep their meaning. There is no red in the theme. Each fact is shown once per page: the
+Overview draws the decisions as a vertical route with full titles, and the demo story is folded away.
+`tests/test_palettes.py` checks that every text colour is at least 4.5:1 on every surface and that the Streamlit config matches.
+The typeface is [Overpass](https://fonts.google.com/specimen/Overpass), a highway-signage face.
 
 ## Interface language
 
@@ -388,8 +380,8 @@ data/demo/          synthetic demo project, members, questions and evidence
 tests/              pytest suite (runs offline)
 scripts/            calibrate.py (grader vs reference scores), pilot_summary.py (counts for a pilot)
 data/calibration/   40 reference answers for the grader calibration
-web/                static landing page and 3D knowledge map
-docs/               README screenshots, demo GIF, CALIBRATION.md, PILOT_PROTOCOL.md
+web/                static landing page, route map and the tutorial tram
+docs/               README screenshots and GIFs, CALIBRATION.md, PILOT_PROTOCOL.md
 Dockerfile, docker-compose.yml, pyproject.toml (ruff, mypy, coverage), .github/workflows/tests.yml
 ```
 
@@ -452,7 +444,7 @@ The adversarial cases are in `tests/adversarial_cases.py`. They found real gaps:
 ## Accessibility
 
 - **Contrast.** Text colours were measured on the rendered pages (colour, opacity and the pixels behind it): all measurable text passes WCAG AA. Streamlit's own caption opacity had made the sidebar hints 2.6–3.0:1 before.
-- **Not colour alone.** Every status pill carries an icon shape as well as a colour (✓ ▲ ◐ ● ○ ◆); the coverage ring and verdict have text equivalents, and the 3D map has an `alt` text plus a text version under it.
+- **Not colour alone.** Every status pill carries an icon shape as well as a colour (✓ ▲ ◐ ● ○ ◆); every stop on the coverage route has a mark (✓ 1 0 ?) and a count in words, the verdict is a sentence, and the route map has an `alt` text plus the text list above it.
 - **Keyboard.** Every focusable control shows a 3px focus outline; form fields have accessible names.
 - **Guidance.** The next-step card and Back/Next buttons mean the stepper is a progress display, not hidden navigation; on a phone, where the sidebar is hidden, they are the way on.
 - **Text size.** A "Larger text" switch in the sidebar scales the text by about 18% (small print is also at least 12px by default); browser zoom works too.
@@ -523,6 +515,6 @@ The tests run offline: the model is replaced by a deterministic fake. At the las
 
 <div align="center">
 
-Built for **Reply Student Tech Clash 2026, AI on Campus**.
+Built for **Reply Student Tech Clash 2026, AI on Campus** by the original BusFactor team ([original repository](https://github.com/Sajjad-Shahali/BusFactor_Reply_ai_on_campus), MIT licence).<br>This version: the Dusk look, the route-of-decisions interface and the tram tutorial.
 
 </div>

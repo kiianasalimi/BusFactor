@@ -21,7 +21,7 @@ from busfactor.i18n import LANGS, set_lang, t  # noqa: E402
 from ui import tutorial  # noqa: E402
 from ui.pages import check, coverage, evidence, overview, retest, setup, teach  # noqa: E402
 from ui.state import Ctx, ctx  # noqa: E402
-from ui.theme import BRAND, CSS, PAGE_HINTS, PAGES  # noqa: E402
+from ui.theme import BRAND, CSS, PAGE_HINTS, PAGES, TAGLINE  # noqa: E402
 from ui.widgets import avatar, esc, load_project_state, model_panel, model_status, show  # noqa: E402
 
 st.set_page_config(page_title="BusFactor", page_icon=str(Path(__file__).parent / "web" / "favicon.png"), layout="wide")
@@ -34,7 +34,7 @@ llm_provider.set_session_budget(st.session_state.setdefault("llm-budget", llm_pr
 
 # ------------------------------------------------------------------ sidebar
 with st.sidebar:   # the containers fix the display order; the code below fills them in the order logic needs
-    box_top, box_you, box_nav, box_foot = st.container(), st.container(), st.container(), st.container()
+    box_top, box_nav, box_you, box_foot = st.container(), st.container(), st.container(), st.container()
 
 with box_you:
     qp_lang = st.query_params.get("lang", "")
@@ -45,11 +45,13 @@ with box_you:
 
 with box_top:
     show(BRAND)
-    st.caption(t("Your grade is shared. Your understanding shouldn't be isolated."))
+    st.caption(t(TAGLINE))
     tutorial.tour_button()
     model_status()
     all_projects = {p.id: p for p in orc.projects()}
     project_ids = list(all_projects)
+    if st.session_state.get("open-project") in all_projects:   # a project was just created: show it, not the old pick
+        st.session_state["project"] = st.session_state.pop("open-project")
     active = orc.active_project_id()
     chosen = st.selectbox(t("Project"), project_ids, index=project_ids.index(active) if active in project_ids else 0,
                           format_func=lambda pid: all_projects[pid].title

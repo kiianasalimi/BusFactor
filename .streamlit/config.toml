@@ -1,7 +1,15 @@
+# "Dusk" theme: deep blue-grey surfaces, lavender accent. Keep these in step with ui/palettes.py
+# (tests/test_palettes.py checks it).
+
 [theme]
 base = "dark"
-primaryColor = "#A67C1F"
-backgroundColor = "#120E0B"
-secondaryBackgroundColor = "#2C2014"
-textColor = "#F3EEE6"
 font = "sans serif"
+primaryColor = "#9CA1F4"
+backgroundColor = "#152039"
+secondaryBackgroundColor = "#1B2843"
+textColor = "#F5F7FB"
+
+[theme.sidebar]
+backgroundColor = "#111A2F"
+secondaryBackgroundColor = "#24324F"
+textColor = "#F5F7FB"

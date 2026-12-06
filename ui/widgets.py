@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import html
 import json
-import math
-from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
@@ -107,7 +105,7 @@ def pill(label: str, kind: str) -> str:
     return f'<span class="bf-pill bf-{kind}"{title}>{icon}{esc(t(label))}</span>'
 
 
-MEMBER_COLORS = [palettes.color("#4F6BFF"), "#14B8A6", "#F59E0B", "#D946EF", "#38BDF8", "#F87171"]
+MEMBER_COLORS = palettes.MEMBER_COLORS   # one metro-line colour per member
 
 
 def avatar(member_id: str, size: int = 34) -> str:
@@ -134,20 +132,29 @@ def stepper(index: int) -> str:
     return f'<div class="bf-stepper" role="img" aria-label="{label}" title="{label}">{"".join(parts)}</div>'
 
 
-def ring(num: int, den: int, base_num: int) -> str:
-    """Coverage donut that animates from the baseline to the current value."""
-    circ = 2 * math.pi * 62
-    frac = num / den if den else 0
-    start = circ * (1 - (base_num / den if den else 0))
-    end = circ * (1 - frac)
-    label = (f"<b>{num}/{den}</b><span>{frac:.0%} {t('covered')}</span>" if den
-             else f"<b>–</b><span>{t('not measurable')}</span>")
-    return (f'<div class="bf-ring" role="img" aria-label="{num}/{den}"><svg viewBox="0 0 160 160" aria-hidden="true"><defs>'
-            f'<linearGradient id="bfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{palettes.color("#7189FF")}"/>'
-            f'<stop offset="1" stop-color="#2BD99F"/></linearGradient></defs>'
-            f'<circle cx="80" cy="80" r="62" class="trk"/>'
-            f'<circle cx="80" cy="80" r="62" class="val" style="stroke-dasharray:{circ:.1f};--from:{start:.1f};'
-            f'--to:{end:.1f};stroke-dashoffset:{end:.1f}"/></svg><div class="lbl">{label}</div></div>')
+STOP_MARK = {"covered": "✓", "single_point_of_failure": "1", "no_explainer": "0", "not_assessed": "?"}
+
+
+def route(per_decision, improved: list[str] | None = None) -> str:
+    """The project's route: one stop per decision. A stop turns green once a second person can explain it.
+
+    Counts only: the short strips under a stop are explainers (first line ink, second teal), never names."""
+    cx = ctx()
+    improved_set = set(improved or [])
+    stops = []
+    for c in per_decision:
+        n = len(c.demonstrated_by)
+        strips = "".join("<i></i>" for _ in range(min(n, 4))) or '<i class="none"></i>'
+        new = " new" if c.decision_id in improved_set else ""
+        title = cx.cards[c.decision_id].title if c.decision_id in cx.cards else ""
+        count = t("{n} can explain it").format(n=n) if c.status != "not_assessed" else t("Not assessed")
+        stops.append(f'<li class="{esc(c.status)}{new}"><span class="stop" aria-hidden="true">{STOP_MARK.get(c.status, "")}</span>'
+                     f'<b>{esc(dlabel(c.decision_id))}</b><span class="lines" aria-hidden="true">{strips}</span>'
+                     f'<small>{esc(title)}</small><span class="cnt">{esc(count)}</span></li>')
+    covered = sum(c.status == "covered" for c in per_decision)
+    label = esc(t("Route of {m} decisions: {n} have a second explainer").format(m=len(per_decision), n=covered))
+    return (f'<div class="bf-route" role="img" aria-label="{label}" title="{label}">'
+            f'<ol style="--n:{max(len(per_decision), 1)}">{"".join(stops)}</ol></div>')
 
 
 def win(title: str, text: str) -> str:
@@ -209,25 +216,20 @@ def quote_block(ref) -> str:
     return f'<div class="bf-quote">“{esc(ref.quote)}”<br><span class="bf-muted">{where}</span></div>'
 
 
-@lru_cache(maxsize=1)
-def _three_tag() -> str:
-    """three.js from the repo (works offline at the venue); falls back to the CDN."""
-    local = ROOT / "web" / "vendor" / "three.min.js"
-    if local.exists():
-        return "<script>" + local.read_text(encoding="utf-8").replace("</script", "<\\/script") + "</script>"
-    return '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
-
-
 def knowledge_map(report, improved: list[str], height: int = 470) -> None:
-    """3D map: one node per decision, one orbiting light per person who can explain it. Counts only."""
+    """Route map: the report as the interchange, one branch per decision, one coloured line per person who can explain
+    it. Counts only."""
     cx = ctx()
-    template = palettes.recolor((ROOT / "web" / "knowledge_map.html").read_text(encoding="utf-8"))
-    nodes = [{"id": c.decision_id, "title": cx.cards[c.decision_id].title, "n": len(c.demonstrated_by), "status": c.status}
+    template = (ROOT / "web" / "knowledge_map.html").read_text(encoding="utf-8")
+    nodes = [{"id": c.decision_id, "title": cx.cards[c.decision_id].title, "n": len(c.demonstrated_by), "status": c.status,
+              "count": t("Not assessed") if c.status == "not_assessed"
+              else t("{n} can explain it").format(n=len(c.demonstrated_by))}
              for c in report.per_decision]
-    data = json.dumps({"nodes": nodes, "improved": improved}).replace("</", "<\\/")
-    page_html = template.replace("__THREE__", _three_tag()).replace("__DATA__", data)
+    legend = [t("First person who can explain it"), t("Second person"), t("Nobody yet")]
+    data = json.dumps({"nodes": nodes, "improved": improved, "legend": legend, "hub": t("Report")}).replace("</", "<\\/")
+    page_html = template.replace("__VARS__", palettes.css_vars()).replace("__DATA__", data)
     if hasattr(st, "iframe"):   # newer Streamlit: components.html is deprecated; st.iframe also takes alt text
-        st.iframe(page_html, height=height, alt=t("3D map of the decisions and who can explain them (text version below)"))
+        st.iframe(page_html, height=height, alt=t("Route map of the decisions and how many people can explain each (text version above)"))
     else:
         components.html(page_html, height=height)
 

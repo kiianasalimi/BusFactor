@@ -1,11 +1,11 @@
-"""The guided tour: a small 3D robot walks around the app and writes the help in a thought cloud.
+"""The guided tour: a little tram rides around the app and writes the help in a speech bubble.
 
-The robot itself is web/tutorial.js (CSS 3D, no library). This module only builds what it shows: the steps, their text in
-the current language and the colours of the active palette. The script is injected only while the tour is switched on
-(sidebar "Start the tutorial"); the robot's last step clicks the sidebar "Stop the tutorial" button to say it is done.
+The tram itself is web/tutorial.js (inline SVG, no library). This module only builds what it shows: the steps, their text
+in the current language and the colours (CSS variables of the Dusk theme). The script is injected only while the tour is switched on
+(sidebar "Start the tutorial"); the tram's last step clicks the sidebar "Stop the tutorial" button to say it is done.
 
 Steps point at parts of the app by CSS selector (Streamlit widgets with a key have the class ``st-key-<key>``) or by the
-text of a button or heading, and name the page that has to be open. If something is not on screen the robot says the
+text of a button or heading, and name the page that has to be open. If something is not on screen the tram says the
 step anyway and stands in the middle, so the tour never gets stuck.
 """
 from __future__ import annotations
@@ -19,7 +19,6 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from busfactor.i18n import t
-from ui import palettes
 
 ROOT = Path(__file__).resolve().parents[1]
 SIDEBAR = '[data-testid="stSidebar"]'
@@ -33,7 +32,7 @@ def _script() -> str:
 def step_definitions() -> list[dict]:
     """The tour in order. Text is English here and translated by t() when the config is built."""
     return [
-        dict(id="welcome", page=None, css=None, title="Hi, I'm Bus!",
+        dict(id="welcome", page=None, css=None, title="Hi, I'm Tram 2!",
              text="I'll walk you through BusFactor in about two minutes. It helps a group project check that everyone can "
                   "explain the key decisions, not only their own part. Press Next, or use the arrow keys."),
         dict(id="project", page=None, css=".st-key-project", title="1. Pick a project",
@@ -92,13 +91,11 @@ def _translated(step: dict) -> dict:
 
 
 def colors() -> dict:
-    """Robot, cloud and highlight colours from the active palette (the original blue when there is none)."""
-    p = palettes.get()
-    if p is None:
-        return dict(hi="#6F88FF", glow="rgba(111,136,255,.35)", eye="#9DB0FF", robot="#8FA5FF", robot2="#56628F",
-                    plate="#0A0F1F", bubble="#E8EBF7", bubbleText="#0A0F1F", accent="#3A54E0", onAccent="#FFFFFF")
-    return dict(hi=p["hi"], glow=f"rgba({p['hi_rgb']},.35)", eye=p["hi2"], robot=p["hi"], robot2=p["line_strong"],
-                plate=p["bg"], bubble=p["text"], bubbleText=p["bg"], accent=p["fill"], onAccent=p["on_fill"])
+    """Tram, bubble and highlight colours: CSS variables of the Dusk theme."""
+    return dict(hi="var(--bf-route)", glow="color-mix(in srgb, var(--bf-route) 30%, transparent)",
+                tram="var(--bf-route)", window="var(--bf-sea)", stripe="var(--bf-second)", wheel="var(--bf-ink)",
+                bubble="var(--bf-surface)", bubbleText="var(--bf-ink)", accent="var(--bf-route)",
+                onAccent="var(--bf-on-route)")
 
 
 def config() -> dict:
@@ -106,7 +103,7 @@ def config() -> dict:
         "steps": [_translated(s) for s in step_definitions()],
         "colors": colors(),
         "ui": {"next": t("Next"), "back": t("Back"), "skip": t("Skip tour"), "finish": t("Done"),
-               "step": t("Step {n} of {m}"), "moving": t("Walking over…"), "dialog": t("Tutorial")},
+               "step": t("Step {n} of {m}"), "moving": t("Riding over…"), "dialog": t("Tutorial")},
     }
 
 
@@ -135,10 +132,10 @@ def stop() -> None:
 
 
 def tour_button() -> None:
-    """The one start/stop button (sidebar). The stop button must exist while the tour runs: the robot clicks it when done."""
+    """The one start/stop button (sidebar). The stop button must exist while the tour runs: the tram clicks it when done."""
     active = bool(st.session_state.get("tour_on"))
     if active:
         st.button(t("Stop the tutorial"), key="tour-stop", on_click=stop, icon=":material/close:", width="stretch")
     else:
-        st.button(t("Take the 2-minute tutorial"), key="tour-start", on_click=start, icon=":material/smart_toy:",
-                  type="primary", width="stretch", help=t("A small robot walks you through the app in about two minutes."))
+        st.button(t("Take the 2-minute tutorial"), key="tour-start", on_click=start, icon=":material/tram:",
+                  width="stretch", help=t("A little tram rides you through the app in about two minutes."))

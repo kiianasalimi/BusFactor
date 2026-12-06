@@ -1,4 +1,4 @@
-"""The guided tour (the walking robot): its steps, translations, wiring and the script it injects (offline)."""
+"""The guided tour (the riding tram): its steps, translations, wiring and the script it injects (offline)."""
 import json
 import re
 from pathlib import Path
@@ -71,7 +71,7 @@ def test_the_script_carries_the_config_as_data_and_never_as_code():
     assert html.startswith('<div id="bf-tour-loader"></div><script>') and "__CONFIG__" not in html
     config = extract_config(html)
     assert len(config["steps"]) == len(tutorial.step_definitions())
-    assert set(config["colors"]) >= {"hi", "eye", "robot", "plate", "bubble", "bubbleText", "accent", "onAccent"}
+    assert set(config["colors"]) >= {"hi", "tram", "window", "wheel", "bubble", "bubbleText", "accent", "onAccent"}
     assert html.count("</script>") == 1                                              # no text can close the script early
 
 
@@ -83,12 +83,11 @@ def test_text_with_script_tags_cannot_break_out_of_the_page(monkeypatch):
     assert extract_config(html)["steps"][0]["title"].startswith("</script>")        # the text survives as plain data
 
 
-def test_colours_come_from_the_palette_and_have_a_readable_cloud(monkeypatch):
-    brass = tutorial.colors()
-    assert brass["bubble"] == "#F3EEE6" and brass["bubbleText"] == "#120E0B"
-    from ui import palettes
-    monkeypatch.setattr(palettes, "DEFAULT", "classic")
-    assert tutorial.colors()["hi"] == "#6F88FF"                                       # the original palette still works
+def test_colours_come_from_the_theme_variables_so_the_tram_follows_day_and_night():
+    colors = tutorial.colors()
+    assert colors["bubble"] == "var(--bf-surface)" and colors["bubbleText"] == "var(--bf-ink)"
+    assert colors["tram"] == colors["accent"] == "var(--bf-route)"
+    assert all(v.startswith(("var(", "color-mix(")) for v in colors.values())
 
 
 def test_the_script_file_uses_text_nodes_and_a_throwaway_overlay():
@@ -116,7 +115,7 @@ def test_the_sidebar_starts_and_stops_the_tour_and_no_key_is_used_twice():
     at.sidebar.button(key="tour-start").click()
     at.run()
     assert not at.exception, at.exception                                             # a duplicate button key used to crash the Overview
-    assert any("bf-tour-loader" in h.value for h in at.get("html"))                   # the robot's script is on the page
+    assert any("bf-tour-loader" in h.value for h in at.get("html"))                   # the tram's script is on the page
     assert any(b.key == "tour-stop" for b in at.sidebar.button) and not any(b.key == "tour-start" for b in at.sidebar.button)
     assert not any(b.key == "tour-start-page" for b in at.button)                      # the page offers no second Stop/Start
     at.sidebar.button(key="tour-stop").click()

@@ -1,4 +1,4 @@
-"""Overview page: KPIs, the 3D knowledge map and the demo story."""
+"""Overview page: one headline, four numbers, the next step, and the decisions drawn as stops on the route."""
 from __future__ import annotations
 
 
@@ -12,7 +12,7 @@ from ui.theme import (
     COVERAGE_PILL, HERO_TEXT, HERO_TITLE,
 )
 from ui.widgets import (
-    dlabel, esc, go_to, knowledge_map, next_step_card, page_nav, pill, show,
+    STOP_MARK, dlabel, esc, go_to, knowledge_map, next_step_card, page_nav, pill, show,
 )
 
 
@@ -52,17 +52,18 @@ def render() -> None:
          f'<div class="bf-kpis">{tiles}</div></div>')
 
     def guided_tour_button() -> None:
-        st.button(f"{t('Start the guided tour')} \u2192", key="tour", type="primary", on_click=go_to, args=(3,),
-                  width="stretch")
+        st.button(f"{t('Start the guided tour')} \u2192", key="tour", on_click=go_to, args=(3,), width="stretch")
 
     next_step_card(extra=guided_tour_button if orc.is_demo_project() else None)
     rows = "".join(
-        f'<li><span class="t">{esc(dlabel(c.decision_id))} \u00b7 {esc(cx.cards[c.decision_id].title)}</span>'
+        f'<li class="{esc(c.status)}{" new" if c.decision_id in improved else ""}">'
+        f'<span class="stop" aria-hidden="true">{STOP_MARK.get(c.status, "")}</span>'
+        f'<span class="t">{esc(dlabel(c.decision_id))} \u00b7 {esc(cx.cards[c.decision_id].title)}</span>'
         f'{pill(*COVERAGE_PILL[c.status])}<span class="c">{esc(t("{n} can explain it").format(n=len(c.demonstrated_by)))}</span></li>'
         for c in report.per_decision)
     st.subheader(t("Decisions at a glance"))
-    show(f'<ul class="bf-list">{rows}</ul>')
-    if st.toggle(t("Show the 3D map (optional)"), key="show-map"):
+    show(f'<div class="bf-vlist"><ul class="bf-list">{rows}</ul></div>')
+    if st.toggle(t("Show the route map (optional)"), key="show-map"):
         knowledge_map(report, improved)
 
     steps = [
@@ -85,10 +86,10 @@ def render() -> None:
                       (("next", t("Up next")) if i == first_open else ("", t("Waiting"))))
         html_steps.append(f'<div class="bf-sc {cls}"><div class="n">{"✓" if done else i + 1}</div>'
                           f'<h4>{title}</h4><p>{esc(detail)}</p><div class="st">{state}</div></div>')
-    st.subheader(t("Demo story"))
-    show(f'<div class="bf-story">{"".join(html_steps)}</div>')
-    show('<div class="bf-muted">' + t("All numbers come from the synthetic demo data and update live as you use "
-                                      "the app." if orc.is_demo_project() else
-                                      "All numbers come from this project's stored, consented evidence.") + '</div>')
+    with st.expander(t("Demo story")):   # the loop in five steps: folded away so the page opens on what matters
+        show(f'<div class="bf-story">{"".join(html_steps)}</div>')
+        show('<div class="bf-muted">' + t("All numbers come from the synthetic demo data and update live as you use "
+                                          "the app." if orc.is_demo_project() else
+                                          "All numbers come from this project's stored, consented evidence.") + '</div>')
 
     page_nav(0)

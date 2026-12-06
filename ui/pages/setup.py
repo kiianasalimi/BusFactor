@@ -57,6 +57,7 @@ def render() -> None:
                     if orc.members(made.id):   # a new project starts protected: every member gets a personal code
                         remember_codes(orc.protect_project(made.id), made.id,
                                        {m.id: m.display_name for m in orc.members(made.id).values()})
+                    st.session_state["open-project"] = made.id   # the sidebar picker follows (see app.py)
                     st.rerun()
                 except ValueError as err:
                     st.error(str(err))
